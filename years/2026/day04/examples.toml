@@ -1,0 +1,7 @@
+[[part1]]
+input = "sample.txt"
+expected = 16
+
+[[part2]]
+input = "sample2.txt"
+expected = 16
