@@ -22,6 +22,10 @@ Follow helpers used by the attempt as needed. Use the relevant puzzle statement 
 
 ## Coach readability and conciseness
 
-Point out concrete places where naming, control flow, or a Python idiom could make the intent easier to see. A short replacement snippet is welcome for a local change that preserves the algorithm and observable behavior. A pure accumulation loop can often become a `sum(...)` expression. A loop that pops from two heaps also mutates both heaps, so check that an equivalent rewrite preserves pairing and consumption. Favor clarity over saving lines.
+Assess readability and conciseness in every review, even when the solution is already efficient. Include the most useful improvement in the reply. If the code already reads clearly and there is no worthwhile change, say so briefly.
+
+- Check hand-written loops for Python idioms that express the intent directly. For example, a loop that only increments a `defaultdict(int)` can often become `collections.Counter(items)`, and a pure accumulation loop can often become `sum(...)`.
+- Check that a simplification preserves parsing and any state the caller relies on. For example, `Counter` returns zero for a missing key without inserting it, and a loop that pops from two heaps must preserve pairing and consumption.
+- Flag names, control flow, or calculations that make the reader reconstruct a puzzle rule. Suggest a clearer name or a brief comment where it helps. Use a short local snippet to show a behavior-preserving rewrite when useful, and explain what makes it easier to read. Favor clarity over saving lines.
 
 Lead with the most useful observation, cite file and line when available, and keep the review focused on the few changes worth considering. Phrase optimization guidance as something the user can try or reason through.
