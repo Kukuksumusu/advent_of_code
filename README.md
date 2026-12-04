@@ -31,6 +31,10 @@ downloads, or use `just fetch YEAR DAY` for one day.
 
 ## Work on a puzzle
 
+In Codex, send `/start YEAR DAY PART`, for example `/start 2026 3 2`. The skill
+sets up the day, fetches the real input, selects the part, and adds its official
+examples when the statement is available.
+
 ```sh
 just start 2026 1  # Create missing files, select Part 1, and fetch the input
 just sample        # Run examples for the selected part
@@ -64,7 +68,8 @@ input = "sample.txt"
 expected = "84"
 ```
 
-Use `just sample --example sample.txt` to run one case from the terminal.
+Use `just sample --example sample.txt` to run a named case from the terminal.
+Use `just sample --pick` to choose one of the configured examples interactively.
 
 ### VS Code
 
@@ -72,10 +77,10 @@ Open the repository root with the Python and Python Debugger extensions
 installed. If you already selected an interpreter for this workspace, use
 **Python: Select Interpreter** to select the project's `.venv`.
 
-Select **AoC · Sample** or **AoC · Real Input** in Run and Debug and press **F5**.
-Both launch configurations use the selection saved by `just start` and
-`just part`. Set breakpoints in the solution as usual. Both configurations run
-locally and **AoC · Real Input** runs directly against `input.txt`.
+The Run and Debug configurations use the selection saved by `just start` and
+`just part`. Choose **AoC · Sample** for all examples, **AoC · Pick Sample** for
+one example, or **AoC · Real Input** for `input.txt`, then press **F5**. With
+**AoC · Pick Sample**, enter the example number in the integrated terminal.
 A sample mismatch is reported in the integrated terminal and the debug session
 finishes. In the terminal, `just sample` returns a failing exit status on a mismatch.
 

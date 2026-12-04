@@ -167,6 +167,57 @@ class HarnessTests(unittest.TestCase):
             self.assertEqual(aoc.current_selection(), (puzzle, 2))
             session.assert_not_called()
 
+    def test_multiple_examples_summarize_an_earlier_failure_after_the_last_result(self) -> None:
+        puzzle = aoc.Puzzle(2026, 2)
+        aoc.scaffold(puzzle)
+        puzzle.solution_path(2).write_text(SYNTHETIC_SOLVER, encoding="utf-8")
+        examples = puzzle.directory / "examples"
+        for filename in ("sample.txt", "unchecked.txt", "passing.txt"):
+            (examples / filename).write_text("example\n", encoding="utf-8")
+        (puzzle.directory / "examples.toml").write_text(
+            '[[part2]]\ninput = "sample.txt"\nexpected = "wrong"\n'
+            '[[part2]]\ninput = "unchecked.txt"\n'
+            '[[part2]]\ninput = "passing.txt"\nexpected = "sample:example"\n',
+            encoding="utf-8",
+        )
+
+        self.assertEqual(aoc.main(["sample", "2026", "2", "2"]), 1)
+        self.assertIn("Expected: wrong", self.stderr.getvalue())
+        self.assertEqual(
+            self.stdout.getvalue().splitlines()[-1],
+            "Sample summary: 1 passed, 1 failed, 1 unchecked",
+        )
+
+    def test_sample_picker_retries_and_runs_only_the_chosen_example(self) -> None:
+        puzzle = aoc.Puzzle(2026, 2)
+        aoc.scaffold(puzzle)
+        aoc.select(puzzle, 2)
+        puzzle.solution_path(2).write_text(SYNTHETIC_SOLVER, encoding="utf-8")
+        (puzzle.directory / "examples" / "second.txt").write_text("chosen\n", encoding="utf-8")
+        (puzzle.directory / "examples.toml").write_text(
+            '[[part2]]\ninput = "sample.txt"\n[[part2]]\ninput = "second.txt"\nexpected = "sample:chosen"\n',
+            encoding="utf-8",
+        )
+
+        with patch("builtins.input", side_effect=["wrong", "3", "2"]):
+            self.assertEqual(aoc.main(["sample", "--pick"]), 0)
+        output = self.stdout.getvalue()
+        self.assertIn("1. sample.txt", output)
+        self.assertIn("2. second.txt", output)
+        self.assertEqual(output.count("Result: "), 1)
+        self.assertIn("Result: sample:chosen", output)
+
+    def test_sample_picker_can_cancel_before_loading_the_solution(self) -> None:
+        aoc.scaffold(aoc.Puzzle(2026, 2))
+        for choice in ("", EOFError, KeyboardInterrupt):
+            with (
+                self.subTest(choice=choice),
+                patch("builtins.input", side_effect=[choice]),
+                patch.object(aoc, "load_solver") as load_solver,
+            ):
+                self.assertEqual(aoc.main(["sample", "2026", "2", "1", "--pick"]), 0)
+                load_solver.assert_not_called()
+
     def test_real_input_bypasses_example_checks(self) -> None:
         puzzle = aoc.Puzzle(2025, 1)
         aoc.scaffold(puzzle)

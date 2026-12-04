@@ -12,6 +12,16 @@
             "justMyCode": true
         },
         {
+            "name": "AoC · Pick Sample",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "scripts.debug_aoc",
+            "args": ["sample", "--pick"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
             "name": "AoC · Real Input",
             "type": "debugpy",
             "request": "launch",

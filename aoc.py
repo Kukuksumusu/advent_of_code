@@ -298,9 +298,36 @@ def examples_for(puzzle: Puzzle, part: int, name: str | None) -> list[tuple[Path
     return examples
 
 
-def run_solution(puzzle: Puzzle, part: int, *, sample: bool, example: str | None = None) -> int:
+def pick_example(puzzle: Puzzle, part: int, cases: list[tuple[Path, str | None]]) -> tuple[Path, str | None] | None:
+    print(f"{puzzle.label} Part {part} · Choose a sample")
+    for number, (path, _) in enumerate(cases, start=1):
+        print(f"  {number}. {path.name}")
+
+    while True:
+        try:
+            choice = input("Sample number (Enter to cancel): ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return None
+        if not choice:
+            return None
+        try:
+            number = int(choice)
+        except ValueError:
+            number = 0
+        if 1 <= number <= len(cases):
+            return cases[number - 1]
+        print("Enter one of the listed numbers.")
+
+
+def run_solution(puzzle: Puzzle, part: int, *, sample: bool, example: str | None = None, pick: bool = False) -> int:
     if sample:
         cases = examples_for(puzzle, part, example)
+        if pick:
+            chosen = pick_example(puzzle, part, cases)
+            if chosen is None:
+                return 0
+            cases = [chosen]
     else:
         if not puzzle.input_path.is_file() or not puzzle.input_path.stat().st_size:
             raise HarnessError(f"Input missing for {puzzle.label}. Run just fetch {puzzle.year} {puzzle.day}.")
@@ -308,18 +335,27 @@ def run_solution(puzzle: Puzzle, part: int, *, sample: bool, example: str | None
 
     solver = load_solver(puzzle.solution_path(part), f"aoc_{puzzle.year}_{puzzle.day:02}_{part}")
     kwargs = {"is_test": sample} if "is_test" in inspect.signature(solver).parameters else {}
-    failed = False
+    passed = failed = unchecked = 0
     for path, expected in cases:
         data = read_input(path)
         print(f"{puzzle.label} Part {part} · {path.relative_to(puzzle.directory)}")
         result = str(solver(data, **kwargs))
         print(f"Result: {result}")
-        if expected is not None and result != expected:
+        if not sample:
+            continue
+        if expected is None:
+            print("No expected answer configured.")
+            unchecked += 1
+        elif result == expected:
+            print("Matches expected result.")
+            passed += 1
+        else:
             print(f"Sample mismatch. Expected: {expected}", file=sys.stderr)
-            failed = True
-        elif sample:
-            print("Matches expected result." if expected is not None else "No expected answer configured.")
-    return int(failed)
+            failed += 1
+
+    if sample and len(cases) > 1:
+        print(f"\nSample summary: {passed} passed, {failed} failed, {unchecked} unchecked")
+    return int(failed > 0)
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -346,7 +382,9 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         command.add_argument("day", type=int, nargs="?")
         command.add_argument("part", type=int, nargs="?", choices=(1, 2))
         if name == "sample":
-            command.add_argument("--example", metavar="FILENAME")
+            selection = command.add_mutually_exclusive_group()
+            selection.add_argument("--example", metavar="FILENAME")
+            selection.add_argument("--pick", action="store_true", help="choose one configured example interactively")
     return parser.parse_args(argv)
 
 
@@ -378,7 +416,11 @@ def main(argv: list[str] | None = None) -> int:
             case _:
                 puzzle, part = resolve_selection(args.year, args.day, args.part)
                 return run_solution(
-                    puzzle, part, sample=args.command == "sample", example=getattr(args, "example", None)
+                    puzzle,
+                    part,
+                    sample=args.command == "sample",
+                    example=getattr(args, "example", None),
+                    pick=getattr(args, "pick", False),
                 )
     except (FetchError, HarnessError, OSError, tomllib.TOMLDecodeError) as error:
         print(f"Error: {error}", file=sys.stderr)
