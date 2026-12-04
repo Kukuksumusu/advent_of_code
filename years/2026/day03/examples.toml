@@ -1,0 +1,71 @@
+[[part1]]
+input = "sample.txt"
+expected = 1
+
+[[part1]]
+input = "sample-2.txt"
+expected = 1
+
+[[part1]]
+input = "sample-3.txt"
+expected = 1
+
+[[part1]]
+input = "sample-4.txt"
+expected = 1
+
+[[part1]]
+input = "sample-5.txt"
+expected = 2
+
+[[part1]]
+input = "sample-6.txt"
+expected = 2
+
+[[part1]]
+input = "sample-7.txt"
+expected = 2
+
+[[part1]]
+input = "sample-8.txt"
+expected = 2
+
+[[part1]]
+input = "sample-9.txt"
+expected = 5
+
+[[part1]]
+input = "sample-10.txt"
+expected = 30
+
+[[part2]]
+input = "sample.txt"
+expected = 1
+
+[[part2]]
+input = "part2-sample.txt"
+expected = 1
+
+[[part2]]
+input = "part2-sample-2.txt"
+expected = 1
+
+[[part2]]
+input = "part2-sample-3.txt"
+expected = 1
+
+[[part2]]
+input = "part2-sample-4.txt"
+expected = 6
+
+[[part2]]
+input = "part2-sample-5.txt"
+expected = 6
+
+[[part2]]
+input = "sample-4.txt"
+expected = 5
+
+[[part2]]
+input = "part2-sample-6.txt"
+expected = 196
