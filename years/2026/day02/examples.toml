@@ -1,0 +1,31 @@
+[[part1]]
+input = "sample.txt"
+expected = 16
+
+[[part1]]
+input = "sample-2.txt"
+expected = 11
+
+[[part1]]
+input = "sample-3.txt"
+expected = 30
+
+[[part1]]
+input = "sample-4.txt"
+expected = 35
+
+[[part2]]
+input = "part2-sample.txt"
+expected = 32
+
+[[part2]]
+input = "part2-sample-2.txt"
+expected = 33
+
+[[part2]]
+input = "part2-sample-3.txt"
+expected = 55
+
+[[part2]]
+input = "part2-sample-4.txt"
+expected = 103
