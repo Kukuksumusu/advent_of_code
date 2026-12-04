@@ -5,7 +5,6 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "mypy>=1.19.0",
     "numpy>=2.3.5",
     "pulp>=3.3.0",
     "ruff>=0.14.7",
@@ -55,4 +54,9 @@ chrome-auth = [
 ]
 dev = [
     "types-shapely>=2.1,<2.2",
+    "ty>=1.1.0",
 ]
+
+[tool.ty.analysis]
+# This module is installed only with the chrome-auth group.
+allowed-unresolved-imports = ["browser_cookie3"]

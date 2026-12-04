@@ -1,5 +1,5 @@
 import numpy as np
-import pulp  # type: ignore[import-untyped]
+import pulp
 
 
 def solve_machine(joltage: list[int], buttons: list[tuple[int, ...]]) -> int:
@@ -17,7 +17,13 @@ def solve_machine(joltage: list[int], buttons: list[tuple[int, ...]]) -> int:
     if prob.status != pulp.LpStatusOptimal:
         raise ValueError(f"No optimal solution found for joltage {joltage}")
 
-    return sum(int(var.varValue) for var in x_vars)
+    total = 0
+    for var in x_vars:
+        value = var.varValue
+        if value is None:
+            raise ValueError(f"Missing button value for joltage {joltage}")
+        total += int(value)
+    return total
 
 
 def solve(input_data: str) -> int:

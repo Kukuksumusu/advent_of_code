@@ -11,7 +11,10 @@ def get_distance(jbox1: jbox, jbox2: jbox) -> float:
 
 def solve(input_data: str, is_test: bool = False) -> int:
     connect_count = 10 if is_test else 1000
-    jboxes_list: list[jbox] = [tuple(int(x) for x in line.split(",")) for line in input_data.strip().splitlines()]  # type: ignore[misc]
+    jboxes_list: list[jbox] = []
+    for line in input_data.strip().splitlines():
+        x, y, z = line.split(",")
+        jboxes_list.append((int(x), int(y), int(z)))
     jboxes = {j: {j} for j in jboxes_list}
 
     distances: list[tuple[float, tuple[jbox, jbox]]] = []

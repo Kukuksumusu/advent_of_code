@@ -96,5 +96,5 @@ small readability edits in chat.
 
 ```sh
 just test  # Harness tests, including input setup and both run modes
-just check # Ruff and mypy
+just check # Ruff and ty
 ```

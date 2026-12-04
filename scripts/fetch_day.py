@@ -48,7 +48,7 @@ def session_token() -> str:
 
 def chrome_session_token() -> str:
     try:
-        from browser_cookie3 import BrowserCookieError, chrome  # type: ignore[import-not-found,import-untyped]
+        from browser_cookie3 import BrowserCookieError, chrome
     except ImportError:
         raise StopFetching("Run just auth to load the Chrome helper, or use just auth-manual.") from None
 

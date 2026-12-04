@@ -42,11 +42,7 @@ fix *args:
 
 check:
     @uv run --locked ruff check aoc.py scripts tests years
-    @uv run --locked mypy aoc.py scripts tests --explicit-package-bases
-    @for year in years/[0-9][0-9][0-9][0-9]; do \
-        [ -d "$year" ] || continue; \
-        MYPYPATH="$year" uv run --locked mypy --explicit-package-bases --cache-dir ".mypy_cache/${year##*/}" "$year" || exit; \
-    done
+    @uv run --locked ty check aoc.py scripts tests years
 
 test:
     @uv run --locked python -m unittest discover -s tests
