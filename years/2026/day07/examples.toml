@@ -1,0 +1,7 @@
+[[part1]]
+input = "sample.txt"
+expected = "10185,13797"
+
+[[part2]]
+input = "part2-sample.txt"
+expected = "9,18"
