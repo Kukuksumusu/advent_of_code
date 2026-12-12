@@ -181,12 +181,45 @@ class HarnessTests(unittest.TestCase):
             encoding="utf-8",
         )
 
-        self.assertEqual(aoc.main(["sample", "2026", "2", "2"]), 1)
+        with patch.object(aoc, "perf_counter_ns", side_effect=[0, 25_000, 30_000, 2_530_000, 3_000_000, 1_253_000_000]):
+            self.assertEqual(aoc.main(["sample", "2026", "2", "2"]), 1)
         self.assertIn("Expected: wrong", self.stderr.getvalue())
+        output = self.stdout.getvalue().splitlines()
         self.assertEqual(
-            self.stdout.getvalue().splitlines()[-1],
+            [line for line in output if line.startswith("Solve time: ")],
+            ["Solve time: 25.0 µs", "Solve time: 2.50 ms", "Solve time: 1.250 s"],
+        )
+        self.assertEqual(
+            output[-1],
             "Sample summary: 1 passed, 1 failed, 1 unchecked",
         )
+
+    def test_memory_reports_a_separate_peak_for_each_example(self) -> None:
+        puzzle = aoc.Puzzle(2026, 2)
+        aoc.scaffold(puzzle)
+        puzzle.solution_path(1).write_text(
+            "def solve(input_data):\n    return len(bytearray(int(input_data)))\n", encoding="utf-8"
+        )
+        examples = puzzle.directory / "examples"
+        (examples / "sample.txt").write_text("131072\n", encoding="utf-8")
+        (examples / "small.txt").write_text("4096\n", encoding="utf-8")
+        (puzzle.directory / "examples.toml").write_text(
+            '[[part1]]\ninput = "sample.txt"\nexpected = 131072\n[[part1]]\ninput = "small.txt"\nexpected = 4096\n',
+            encoding="utf-8",
+        )
+
+        self.assertEqual(aoc.main(["sample", "2026", "2", "1", "--memory"]), 0)
+        output = self.stdout.getvalue()
+        peaks = [
+            float(line.removeprefix("Peak traced memory: ").removesuffix(" KiB"))
+            for line in output.splitlines()
+            if line.startswith("Peak traced memory: ")
+        ]
+        self.assertEqual(len(peaks), 2)
+        self.assertGreaterEqual(peaks[0], 128)
+        self.assertGreaterEqual(peaks[1], 4)
+        self.assertLess(peaks[1], peaks[0])
+        self.assertEqual(output.count("Solve time (with tracing): "), 2)
 
     def test_sample_picker_retries_and_runs_only_the_chosen_example(self) -> None:
         puzzle = aoc.Puzzle(2026, 2)
@@ -233,8 +266,11 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(aoc.main(["sample"]), 1)
         self.assertIn("Result: sample:example", self.stdout.getvalue())
         self.assertIn("Expected: wrong", self.stderr.getvalue())
-        self.assertEqual(aoc.main(["run"]), 0)
+        with patch.object(aoc, "perf_counter_ns", side_effect=[100, 1_050_100]):
+            self.assertEqual(aoc.main(["run"]), 0)
+        self.assertIn("input.txt · 1 line, 7 chars", self.stdout.getvalue())
         self.assertIn("Result: real: live", self.stdout.getvalue())
+        self.assertIn("Solve time: 1.05 ms", self.stdout.getvalue())
 
 
 class DownloadTests(unittest.TestCase):

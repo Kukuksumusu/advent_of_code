@@ -12,6 +12,36 @@
             "justMyCode": true
         },
         {
+            "name": "AoC · Real Input",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "scripts.debug_aoc",
+            "args": ["run"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "AoC · Sample (Memory)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "scripts.debug_aoc",
+            "args": ["sample", "--memory"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "AoC · Real Input (Memory)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "scripts.debug_aoc",
+            "args": ["run", "--memory"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
             "name": "AoC · Pick Sample",
             "type": "debugpy",
             "request": "launch",
@@ -22,11 +52,11 @@
             "justMyCode": true
         },
         {
-            "name": "AoC · Real Input",
+            "name": "AoC · Pick Sample (Memory)",
             "type": "debugpy",
             "request": "launch",
             "module": "scripts.debug_aoc",
-            "args": ["run"],
+            "args": ["sample", "--pick", "--memory"],
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
             "justMyCode": true

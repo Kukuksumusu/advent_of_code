@@ -7,13 +7,14 @@ import json
 import os
 import sys
 import tomllib
+import tracemalloc
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from getpass import GetPassWarning, getpass
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from time import sleep
+from time import perf_counter_ns, sleep
 from typing import TYPE_CHECKING
 from warnings import catch_warnings, simplefilter
 
@@ -320,7 +321,53 @@ def pick_example(puzzle: Puzzle, part: int, cases: list[tuple[Path, str | None]]
         print("Enter one of the listed numbers.")
 
 
-def run_solution(puzzle: Puzzle, part: int, *, sample: bool, example: str | None = None, pick: bool = False) -> int:
+def format_duration(nanoseconds: int) -> str:
+    if nanoseconds >= 1_000_000_000:
+        return f"{nanoseconds / 1_000_000_000:.3f} s"
+    if nanoseconds >= 1_000_000:
+        return f"{nanoseconds / 1_000_000:.2f} ms"
+    return f"{nanoseconds / 1_000:.1f} µs"
+
+
+def format_memory(size: int) -> str:
+    if size >= 1024**2:
+        return f"{size / 1024**2:,.2f} MiB"
+    if size >= 1024:
+        return f"{size / 1024:,.2f} KiB"
+    return f"{size:,} B"
+
+
+def run_case(solver: Callable[..., object], data: str, *, memory: bool, **solver_kwargs: bool) -> str:
+    peak = None
+    started_tracing = memory and not tracemalloc.is_tracing()
+    if started_tracing:
+        tracemalloc.start()
+    try:
+        if memory:
+            baseline, _ = tracemalloc.get_traced_memory()
+            tracemalloc.reset_peak()
+        started = perf_counter_ns()
+        answer = solver(data, **solver_kwargs)
+        elapsed = perf_counter_ns() - started
+        if memory:
+            _, peak = tracemalloc.get_traced_memory()
+            peak = max(0, peak - baseline)
+    finally:
+        if started_tracing:
+            tracemalloc.stop()
+
+    result = str(answer)
+    print(f"Result: {result}")
+    time_label = "Solve time (with tracing)" if memory else "Solve time"
+    print(f"{time_label}: {format_duration(elapsed)}")
+    if peak is not None:
+        print(f"Peak traced memory: {format_memory(peak)}")
+    return result
+
+
+def run_solution(
+    puzzle: Puzzle, part: int, *, sample: bool, example: str | None = None, pick: bool = False, memory: bool = False
+) -> int:
     if sample:
         cases = examples_for(puzzle, part, example)
         if pick:
@@ -338,9 +385,13 @@ def run_solution(puzzle: Puzzle, part: int, *, sample: bool, example: str | None
     passed = failed = unchecked = 0
     for path, expected in cases:
         data = read_input(path)
-        print(f"{puzzle.label} Part {part} · {path.relative_to(puzzle.directory)}")
-        result = str(solver(data, **kwargs))
-        print(f"Result: {result}")
+        line_count = len(data.splitlines())
+        line_label = "line" if line_count == 1 else "lines"
+        print(
+            f"{puzzle.label} Part {part} · {path.relative_to(puzzle.directory)}"
+            f" · {line_count:,} {line_label}, {len(data):,} chars"
+        )
+        result = run_case(solver, data, memory=memory, **kwargs)
         if not sample:
             continue
         if expected is None:
@@ -381,6 +432,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         command.add_argument("year", type=int, nargs="?")
         command.add_argument("day", type=int, nargs="?")
         command.add_argument("part", type=int, nargs="?", choices=(1, 2))
+        command.add_argument("--memory", action="store_true", help="show peak traced memory during solve()")
         if name == "sample":
             selection = command.add_mutually_exclusive_group()
             selection.add_argument("--example", metavar="FILENAME")
@@ -421,6 +473,7 @@ def main(argv: list[str] | None = None) -> int:
                     sample=args.command == "sample",
                     example=getattr(args, "example", None),
                     pick=getattr(args, "pick", False),
+                    memory=args.memory,
                 )
     except (FetchError, HarnessError, OSError, tomllib.TOMLDecodeError) as error:
         print(f"Error: {error}", file=sys.stderr)
