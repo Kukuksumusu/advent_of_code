@@ -1,3 +1,4 @@
 {
-    "python.defaultInterpreterPath": "${workspaceFolder}/.venv"
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    "ty.path": ["${workspaceFolder}/.venv/bin/ty", "${workspaceFolder}/.venv/Scripts/ty.exe"]
 }
